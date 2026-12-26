@@ -24,6 +24,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
+        <!-- 参数校验：DTO 上的 @NotBlank / @NotNull / @Size 等注解靠它生效 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
@@ -40,11 +45,22 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-cache</artifactId>
         </dependency>
+        <!-- 本地缓存实现 Caffeine：默认缓存类型，带 TTL 与容量上限，无需 Redis -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
         <!-- Redis 客户端（Lettuce）：只有切到 redis profile 时才真正连 Redis，
-             默认 simple 本地缓存模式下不连，装了这个依赖也能在没有 Redis 的机器上跑 -->
+             默认本地缓存模式下不连，装了这个依赖也能在没有 Redis 的机器上跑 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
+        <!-- 只引入密码加密模块（BCrypt），不引入完整 Spring Security 过滤链 -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
         </dependency>
 
         <!-- Swagger / OpenAPI 接口文档：启动后访问 /swagger-ui.html -->

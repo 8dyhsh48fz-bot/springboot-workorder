@@ -1,11 +1,12 @@
 package com.example.workorder.common;
 
 /**
- * 统一返回结果，学泛型 <T> 的地方。
- * 成功：Result.ok(data)；失败：Result.fail("原因")
+ * 统一返回结果：成功 {@code Result.ok(data)}，失败 {@code Result.fail(code, "原因")}。
+ * code 与 HTTP 状态码一致：200 成功，400 参数/业务规则不合法，
+ * 403 无权限，404 不存在，409 冲突，500 系统异常。
  */
 public class Result<T> {
-    private int code;       // 200 成功，400 业务失败，500 系统异常
+    private int code;
     private String message;
     private T data;
 

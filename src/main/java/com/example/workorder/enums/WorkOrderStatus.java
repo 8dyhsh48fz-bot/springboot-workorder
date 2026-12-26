@@ -3,10 +3,11 @@ package com.example.workorder.enums;
 import com.baomidou.mybatisplus.annotation.EnumValue;
 
 /**
- * 工单状态，核心就是这个状态机。学枚举 + 状态流转的地方。
- * 正常流转：SUBMITTED 待审核 -> APPROVED 待指派 -> ASSIGNED 已指派
- *          -> IN_PROGRESS 处理中 -> DONE 已完成
- * 驳回：SUBMITTED -> REJECTED 已驳回（终态，不能再流转）
+ * 工单状态机。合法流转只有下面这条链加一条驳回支线，其余全部非法：
+ * SUBMITTED 待审核 -> APPROVED 待指派 -> ASSIGNED 已指派
+ *         -> IN_PROGRESS 处理中 -> DONE 已完成
+ * SUBMITTED -> REJECTED 已驳回（终态）
+ * REJECTED 与 DONE 都是终态，不能再流转。
  */
 public enum WorkOrderStatus {
 
@@ -34,14 +35,16 @@ public enum WorkOrderStatus {
         return desc;
     }
 
-    /** 当前状态能不能走到目标状态？Service 每次改状态前都先调它校验。 */
+    /** 当前状态能不能走到目标状态。target 为 null 时一律不允许。 */
     public boolean canTransitionTo(WorkOrderStatus target) {
+        if (target == null) {
+            return false;
+        }
         return switch (this) {
             case SUBMITTED -> target == APPROVED || target == REJECTED;
             case APPROVED -> target == ASSIGNED;
             case ASSIGNED -> target == IN_PROGRESS;
             case IN_PROGRESS -> target == DONE;
-            // REJECTED、DONE 是终态，哪儿都去不了
             case REJECTED, DONE -> false;
         };
     }
@@ -52,6 +55,7 @@ public enum WorkOrderStatus {
                 return s;
             }
         }
-        throw new IllegalArgumentException("未知工单状态码：" + code);
+        throw new IllegalArgumentException("未知工单状态码：" + code
+                + "（合法值：10 待审核 / 20 待指派 / 30 已驳回 / 40 已指派 / 50 处理中 / 60 已完成）");
     }
 }

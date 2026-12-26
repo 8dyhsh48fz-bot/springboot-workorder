@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.example.workorder.enums.Role;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.LocalDateTime;
 
@@ -13,7 +14,12 @@ public class User {
     @TableId(type = IdType.AUTO)
     private Long id;
     private String username;
-    // 学习阶段先明文存，后面学加密再改成 BCrypt。不要把这个版本当生产密码方案。
+    /**
+     * BCrypt 哈希存储，登录时用 BCryptPasswordEncoder.matches 校验。
+     * WRITE_ONLY：可以从请求 JSON 读入，但永不序列化到响应里，
+     * 避免登录接口把密码哈希返回给调用方。
+     */
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     private String realName;
     private Role role;

@@ -9,16 +9,20 @@ spring:
     password: ${DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
-  # 缓存类型：默认 simple = 本地内存缓存（ConcurrentMapCache），
+  # 缓存：默认 Caffeine 本地缓存（10 分钟 TTL、最多 1000 条），
   # 没有装 Redis 也能直接跑通。想用 Redis 时用 redis profile 启动：
   #   mvn spring-boot:run -Dspring-boot.run.profiles=redis
   # 对应配置在 application-redis.yml，代码里的 @Cacheable 注解不用改。
   cache:
-    type: simple
+    type: caffeine
+    cache-names: workOrderDetail,workOrderList
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=10m
 
-mybatis-plus:
-  configuration:
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+# Mapper SQL 日志：需要排查 SQL 时把 debug 打开看参数与执行语句
+logging:
+  level:
+    com.example.workorder.mapper: debug
 
 # Swagger / OpenAPI 文档（springdoc）
 springdoc:

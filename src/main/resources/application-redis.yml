@@ -1,4 +1,4 @@
-# Redis profile：用这个 profile 启动时，缓存从本地内存切到 Redis。
+# Redis profile：用这个 profile 启动时，缓存从本地 Caffeine 切到 Redis。
 # 启动方式（二选一）：
 #   mvn spring-boot:run -Dspring-boot.run.profiles=redis
 #   java -jar workorder.jar --spring.profiles.active=redis
