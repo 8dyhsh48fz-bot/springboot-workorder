@@ -5,15 +5,23 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.example.workorder.enums.Priority;
 import com.example.workorder.enums.WorkOrderStatus;
+import io.swagger.v3.oas.annotations.media.Schema;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
  * 工单：一张报修单就是一行。
  * 比如：标题“信息楼302电脑无法开机”，地点、类别、优先级、状态、申请人、处理人。
+ *
+ * 实现 Serializable：这个对象会被放进缓存（本地缓存 / Redis），
+ * 序列化是进缓存的基本要求；Redis 模式实际用 JSON 序列化，见 CacheConfig。
  */
+@Schema(description = "工单")
 @TableName("work_order")
-public class WorkOrder {
+public class WorkOrder implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     @TableId(type = IdType.AUTO)
     private Long id;

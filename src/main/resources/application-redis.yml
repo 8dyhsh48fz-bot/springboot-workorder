@@ -1,0 +1,14 @@
+# Redis profile：用这个 profile 启动时，缓存从本地内存切到 Redis。
+# 启动方式（二选一）：
+#   mvn spring-boot:run -Dspring-boot.run.profiles=redis
+#   java -jar workorder.jar --spring.profiles.active=redis
+# 前提：本机（或 REDIS_HOST 指向的机器）已经启动了 Redis，默认端口 6379。
+spring:
+  cache:
+    type: redis
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      # 如果 Redis 设了密码，取消下面一行的注释，并设置环境变量 REDIS_PASSWORD
+      # password: ${REDIS_PASSWORD:}

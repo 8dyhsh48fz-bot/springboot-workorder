@@ -16,6 +16,8 @@
     <description>Spring Boot 工单审批系统：维修报修 提交-审核-指派-处理-完成</description>
     <properties>
         <java.version>17</java.version>
+        <!-- springdoc 2.x 对应 Spring Boot 3.x；2.6.0 与 Spring Boot 3.3.5 兼容 -->
+        <springdoc.version>2.6.0</springdoc.version>
     </properties>
     <dependencies>
         <dependency>
@@ -32,6 +34,27 @@
             <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
         </dependency>
+
+        <!-- Spring Cache 抽象：@Cacheable / @CacheEvict 注解靠它 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-cache</artifactId>
+        </dependency>
+        <!-- Redis 客户端（Lettuce）：只有切到 redis profile 时才真正连 Redis，
+             默认 simple 本地缓存模式下不连，装了这个依赖也能在没有 Redis 的机器上跑 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
+        <!-- Swagger / OpenAPI 接口文档：启动后访问 /swagger-ui.html -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
+        </dependency>
+
+        <!-- 单元测试：内含 JUnit 5、Mockito、AssertJ，版本由 Spring Boot 父 pom 统一管理 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
