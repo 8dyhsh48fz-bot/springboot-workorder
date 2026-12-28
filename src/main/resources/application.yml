@@ -3,32 +3,53 @@ server:
 
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/demo?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:demo}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
     username: ${DB_USER:root}
-    # 密码走环境变量，不要写进代码仓库。启动前先设置 DB_PASSWORD
     password: ${DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
-  # 缓存：默认 Caffeine 本地缓存（10 分钟 TTL、最多 1000 条），
-  # 没有装 Redis 也能直接跑通。想用 Redis 时用 redis profile 启动：
-  #   mvn spring-boot:run -Dspring-boot.run.profiles=redis
-  # 对应配置在 application-redis.yml，代码里的 @Cacheable 注解不用改。
+  # 默认 Caffeine 本地缓存（10 分钟 TTL、最多 1000 条），无需 Redis 即可运行；
+  # 切到 redis 或 docker profile 时切换为 Redis 缓存。
   cache:
     type: caffeine
     cache-names: workOrderDetail,workOrderList
     caffeine:
       spec: maximumSize=1000,expireAfterWrite=10m
 
-# Mapper SQL 日志：需要排查 SQL 时把 debug 打开看参数与执行语句
-logging:
-  level:
-    com.example.workorder.mapper: debug
+  # 默认关闭 RabbitMQ 自动监听，确保本地无 MQ 时也能顺畅启动；
+  # 在 docker profile（或设 APP_MQ_ENABLED=true）时启用异步通知与 SLA 超时队列。
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        auto-startup: ${app.mq.enabled:false}
+        default-requeue-rejected: false
 
-# Swagger / OpenAPI 文档（springdoc）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
 springdoc:
   swagger-ui:
-    # 浏览器打开 http://localhost:8080/swagger-ui.html
     path: /swagger-ui.html
   api-docs:
-    # OpenAPI JSON 原始地址
     path: /v3/api-docs
+
+app:
+  jwt:
+    # 生产/演示请通过 JWT_SECRET 环境变量注入至少 32 字节密钥
+    secret: ${JWT_SECRET:workorder-sla-dev-secret-key-must-be-at-least-32-bytes-long!}
+    expire-minutes: ${JWT_EXPIRE_MINUTES:120}
+  sla:
+    # 按优先级配置 SLA 响应时限（秒）：默认紧急 15 分钟、高 30 分钟、一般 2 小时、低 4 小时
+    urgent-seconds: ${SLA_URGENT_SECONDS:900}
+    high-seconds: ${SLA_HIGH_SECONDS:1800}
+    normal-seconds: ${SLA_NORMAL_SECONDS:7200}
+    low-seconds: ${SLA_LOW_SECONDS:14400}
+  mq:
+    enabled: ${APP_MQ_ENABLED:false}

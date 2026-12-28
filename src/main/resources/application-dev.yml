@@ -1,0 +1,4 @@
+# 本地开发 SQL 调试 profile
+logging:
+  level:
+    com.example.workorder.mapper: debug

@@ -5,7 +5,7 @@ on:
   pull_request:
 
 jobs:
-  test:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,5 +15,7 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-      - name: Run tests
+      - name: Run unit and integration tests
         run: mvn -B test
+      - name: Verify package build
+        run: mvn -B -DskipTests package

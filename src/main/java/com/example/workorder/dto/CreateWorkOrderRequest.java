@@ -3,22 +3,15 @@ package com.example.workorder.dto;
 import com.example.workorder.enums.Priority;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * 提交工单请求。只包含允许客户端填写的字段：
- * id、status、handlerId、rejectReason、completeTime 等由服务端决定，
- * 请求里就算传了也会被忽略，无法伪造。
+ * 提交工单请求：申请人身份从 JWT 安全上下文读取，禁止客户端传入伪造字段。
  */
 @Schema(description = "提交工单请求")
 public record CreateWorkOrderRequest(
 
-        @Schema(description = "申请人 id（必须是 APPLICANT 角色）", example = "1")
-        @NotNull(message = "申请人不能为空")
-        Long applicantId,
-
-        @Schema(description = "标题", example = "信息楼302电脑无法开机")
+        @Schema(description = "标题", example = "信息楼302设备无法开机")
         @NotBlank(message = "标题不能为空")
         @Size(max = 200, message = "标题最多 200 字")
         String title,
