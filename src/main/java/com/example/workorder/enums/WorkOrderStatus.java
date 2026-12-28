@@ -3,11 +3,12 @@ package com.example.workorder.enums;
 import com.baomidou.mybatisplus.annotation.EnumValue;
 
 /**
- * 工单状态机。合法流转只有下面这条链加一条驳回支线，其余全部非法：
- * SUBMITTED 待审核 -> APPROVED 待指派 -> ASSIGNED 已指派
- *         -> IN_PROGRESS 处理中 -> DONE 已完成
- * SUBMITTED -> REJECTED 已驳回（终态）
- * REJECTED 与 DONE 都是终态，不能再流转。
+ * 工单状态机。
+ * <pre>
+ * SUBMITTED (待审核) -> APPROVED (待指派) -> ASSIGNED (已指派) -> IN_PROGRESS (处理中) -> DONE (已完成)
+ * SUBMITTED -> REJECTED (已驳回，终态)
+ * SUBMITTED / APPROVED / ASSIGNED -> CANCELLED (已取消，终态)
+ * </pre>
  */
 public enum WorkOrderStatus {
 
@@ -16,7 +17,8 @@ public enum WorkOrderStatus {
     REJECTED(30, "已驳回"),
     ASSIGNED(40, "已指派"),
     IN_PROGRESS(50, "处理中"),
-    DONE(60, "已完成");
+    DONE(60, "已完成"),
+    CANCELLED(70, "已取消");
 
     @EnumValue
     private final int code;
@@ -41,11 +43,11 @@ public enum WorkOrderStatus {
             return false;
         }
         return switch (this) {
-            case SUBMITTED -> target == APPROVED || target == REJECTED;
-            case APPROVED -> target == ASSIGNED;
-            case ASSIGNED -> target == IN_PROGRESS;
+            case SUBMITTED -> target == APPROVED || target == REJECTED || target == CANCELLED;
+            case APPROVED -> target == ASSIGNED || target == CANCELLED;
+            case ASSIGNED -> target == IN_PROGRESS || target == CANCELLED;
             case IN_PROGRESS -> target == DONE;
-            case REJECTED, DONE -> false;
+            case REJECTED, DONE, CANCELLED -> false;
         };
     }
 
@@ -56,6 +58,6 @@ public enum WorkOrderStatus {
             }
         }
         throw new IllegalArgumentException("未知工单状态码：" + code
-                + "（合法值：10 待审核 / 20 待指派 / 30 已驳回 / 40 已指派 / 50 处理中 / 60 已完成）");
+                + "（合法值：10 待审核 / 20 待指派 / 30 已驳回 / 40 已指派 / 50 处理中 / 60 已完成 / 70 已取消）");
     }
 }

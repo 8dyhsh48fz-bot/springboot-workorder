@@ -1,25 +1,34 @@
 package com.example.workorder.config;
 
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Swagger / OpenAPI 文档的标题信息。
- * 接口本身的说明写在各 Controller 的 @Tag / @Operation 注解上，
- * springdoc 启动时扫描注解，自动生成文档页面：
- *   http://localhost:8080/swagger-ui.html
+ * Swagger / OpenAPI 3 配置：支持右上角 Authorize 输入 Bearer JWT Token 在线调试。
  */
 @Configuration
 public class OpenApiConfig {
+
+    private static final String BEARER_AUTH = "BearerAuth";
 
     @Bean
     public OpenAPI workOrderOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("校园设备维修工单审批系统 API")
-                        .description("报修提交 → 审核 → 指派 → 处理 → 完成，状态机校验 + 流转日志。")
-                        .version("1.0.0"));
+                        .title("设备维修工单与 SLA 自动化平台 API")
+                        .description("JWT/RBAC 鉴权 + 原子 CAS 状态机 + Caffeine/Redis 缓存一致性 + RabbitMQ SLA 超时升级")
+                        .version("1.0.0"))
+                .addSecurityItem(new SecurityRequirement().addList(BEARER_AUTH))
+                .components(new Components()
+                        .addSecuritySchemes(BEARER_AUTH, new SecurityScheme()
+                                .name(BEARER_AUTH)
+                                .type(SecurityScheme.Type.HTTP)
+                                .scheme("bearer")
+                                .bearerFormat("JWT")));
     }
 }

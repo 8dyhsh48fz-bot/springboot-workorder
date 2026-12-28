@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.Version;
 import com.example.workorder.enums.Priority;
 import com.example.workorder.enums.WorkOrderStatus;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -13,15 +14,9 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 工单：一张报修单就是一行。
- * 比如：标题“信息楼302电脑无法开机”，地点、类别、优先级、状态、申请人、处理人。
- *
- * <p>实现 Serializable：对象会被放进缓存，序列化是进缓存的基本要求；
- * Redis 模式实际用 JSON 序列化，见 CacheConfig。
- *
- * <p>删除走逻辑删除（{@code deleted} 字段 + {@code @TableLogic}）：
- * 删除只是把 deleted 置 1，查询自动过滤已删除行，
- * 流转日志因此始终能追溯到原工单，不会变成孤儿记录。
+ * 工单实体。
+ * <p>配合 {@link Version} 乐观锁与状态 CAS 条件更新双重防止并发覆盖；
+ * 删除走 {@link TableLogic} 逻辑删除，保证 {@code work_order_log} 审计链不断裂。
  */
 @Schema(description = "工单")
 @TableName("work_order")
@@ -34,7 +29,6 @@ public class WorkOrder implements Serializable {
 
     private String title;
     private String description;
-    /** 类别：水电 / 网络 / 设备 / 其他 */
     private String category;
     private String location;
     private Priority priority;
@@ -42,11 +36,17 @@ public class WorkOrder implements Serializable {
     private Long applicantId;
     private Long handlerId;
     private String rejectReason;
+    private LocalDateTime slaDeadline;
+    private Boolean slaEscalated;
+    private LocalDateTime escalatedAt;
+
+    @Version
+    private Integer version;
+
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
     private LocalDateTime completeTime;
 
-    /** 逻辑删除标记：0 未删除，1 已删除。不出现在接口返回与缓存 JSON 中。 */
     @TableLogic
     @JsonIgnore
     private Integer deleted;
@@ -80,6 +80,18 @@ public class WorkOrder implements Serializable {
 
     public String getRejectReason() { return rejectReason; }
     public void setRejectReason(String rejectReason) { this.rejectReason = rejectReason; }
+
+    public LocalDateTime getSlaDeadline() { return slaDeadline; }
+    public void setSlaDeadline(LocalDateTime slaDeadline) { this.slaDeadline = slaDeadline; }
+
+    public Boolean getSlaEscalated() { return slaEscalated; }
+    public void setSlaEscalated(Boolean slaEscalated) { this.slaEscalated = slaEscalated; }
+
+    public LocalDateTime getEscalatedAt() { return escalatedAt; }
+    public void setEscalatedAt(LocalDateTime escalatedAt) { this.escalatedAt = escalatedAt; }
+
+    public Integer getVersion() { return version; }
+    public void setVersion(Integer version) { this.version = version; }
 
     public LocalDateTime getCreateTime() { return createTime; }
     public void setCreateTime(LocalDateTime createTime) { this.createTime = createTime; }
